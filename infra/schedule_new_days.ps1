@@ -57,7 +57,7 @@ if ($wslPath.Contains("'")) {
     throw "The path $wslPath contains a single quote; move the repository to a path without one."
 }
 
-$command = "mkdir -p ~/heat/log && '$wslPath' >> ~/heat/log/new_days.log 2>&1"
+$command = "mkdir -p ~/heat/log && bash '$wslPath' >> ~/heat/log/new_days.log 2>&1"
 $argument = "-e bash -c `"$command`""
 if ($Distro) { $argument = "-d $Distro $argument" }
 
