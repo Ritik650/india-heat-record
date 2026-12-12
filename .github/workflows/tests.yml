@@ -7,11 +7,25 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    services:
+      # An empty ClickHouse for the new-days loader's tests, which build their own database in it.
+      clickhouse:
+        image: clickhouse/clickhouse-server:26.8
+        ports:
+          - 8123:8123
+        env:
+          CLICKHOUSE_SKIP_USER_SETUP: 1
+        options: --ulimit nofile=262144:262144
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      # Tests that need ClickHouse skip themselves here. The rest check the reports against the saved results.
-      - run: pytest tests -q
+      - name: Wait for ClickHouse
+        run: |
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:8123/ping && exit 0; sleep 2; done
+          echo "ClickHouse did not start"; exit 1
+      # The loader's tests run against the service. Tests that need the built warehouse (heat.heatwave_days) skip
+      # themselves here; the rest check the reports against the saved results.
+      - run: pytest tests -q -rs

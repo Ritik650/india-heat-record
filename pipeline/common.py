@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,9 +74,14 @@ def client(database: str = CH_DATABASE, **settings):
     )
 
 
-def run_sql_file(ch, path: Path) -> None:
-    """Run each statement in a .sql file. Statements end with a semicolon at the end of a line."""
+def run_sql_file(ch, path: Path, database: str = CH_DATABASE) -> None:
+    """Run each statement in a .sql file. Statements end with a semicolon at the end of a line.
+
+    The files name the heat database. Another database (the loader's tests use their own) replaces it throughout.
+    """
     text = "\n".join(line for line in path.read_text(encoding="utf8").splitlines() if not line.lstrip().startswith("--"))
+    if database != CH_DATABASE:
+        text = re.sub(r"\bheat\.", f"{database}.", text)
     for statement in text.split(";\n"):
         statement = statement.strip().rstrip(";")
         if statement:
