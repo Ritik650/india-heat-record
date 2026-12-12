@@ -8,7 +8,8 @@ Each claim was checked against the source's own text in November 2026, unless th
 |---|---|
 | [ClickHouse: NOAA GHCN dataset](https://clickhouse.com/docs/getting-started/example-datasets/noaa) | Schema, units, the Parquet file, the count of 2,679,264,563 measurements before pivoting |
 | [NOAA GHCN-Daily readme](https://noaa-ghcn-pds.s3.amazonaws.com/readme.txt) | Citation, quality and source flags, and the caution on source S |
-| [NOAA per-station files](https://noaa-ghcn-pds.s3.amazonaws.com/index.html) | Raw Indian readings with flags, through October 2026 |
+| [NOAA per-station files](https://noaa-ghcn-pds.s3.amazonaws.com/index.html) | Raw Indian readings with flags, through October 2026, for the first build |
+| [NCEI per-station files](https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/) | The same files, rebuilt every night, for the daily load of new days. Checked in December 2026 |
 
 ## How IMD defines heat
 

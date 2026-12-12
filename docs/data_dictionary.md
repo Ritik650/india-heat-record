@@ -11,7 +11,10 @@ Temperatures are in tenths of a degree C and rain in tenths of a mm in `heat.noa
 | `heat.station_month` | Station-month | 15,335,837 | Rollup kept current by `mv_station_month`. Read every column through `sum()` |
 | `heat.stations`, `heat.countries` | Station, country | 133,041, 219 | NOAA's metadata files |
 | `heat.station_class` | Indian station | 3,807 | Plains, coastal or hills, coast distance, state |
-| `heat.india_raw` | Station-day-element | 6,681,570 | NOAA's readings with flags, for temperature stations |
+| `heat.india_raw` | Station-day-element | 6,681,570 at the build, then more each day | NOAA's readings with flags, for temperature stations. The daily load only adds rows |
+| `heat.india_raw_stage` | Station-day-element | The last run's | The changed station files of the last daily load. Emptied at the start of each run |
+| `heat.india_raw_month` | Station, element and month | Grows with `india_raw` | Rollup kept current by `mv_india_raw_month`: readings, readings that passed NOAA's checks, and the sum of values. Read through `sum()`. Each load checks it against `india_raw` |
+| `heat.india_raw_loads` | Daily load | One per run | The run log, below |
 | `heat.india_days` | Station-day | 1,437,122 | Analysis base. Missing is NULL. Flags repeated values |
 | `heat.station_season` | Station-year | 4,999 | Days observed, and whether the year or season counts |
 | `heat.station_normals` | Station, day of year | 21,228 | 1991-2020 normals for 58 stations |
@@ -31,6 +34,17 @@ Temperatures are in tenths of a degree C and rain in tenths of a mm in `heat.noa
 | `repeat_tmax`, `repeat_tmin` | 1 if identical to the previous calendar day |
 | `in_spell` | 1 if part of a run of 2 or more heatwave days |
 | `origin` | `parquet`, or `noaa_raw` after 7 September 2022 |
+
+## Columns in `heat.india_raw_loads`
+
+| Column | Meaning |
+|---|---|
+| `run_id`, `started`, `finished` | The run, with times in UTC |
+| `status`, `message` | `ok` or `failed`, and the error for a failed run |
+| `files_checked`, `files_changed` | Station files compared with NOAA's, and how many had changed |
+| `rows_staged`, `rows_inserted` | Rows read from the changed files, and how many were new |
+| `rows_revised` | Loaded rows whose value or flags NOAA has since changed. Counted, not applied |
+| `last_date_before`, `last_date_after` | The latest date in `india_raw` before and after the run |
 
 ## Files in `data/mart`
 

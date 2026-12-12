@@ -5,8 +5,29 @@ Each step is one SQL file or one Python module, and `pipeline/run_all.py` runs t
 ## Data
 
 - **`heat.noaa`** holds ClickHouse's Parquet copy of GHCN-Daily, loaded whole. The row count is checked against the file's footer.
-- **`heat.india_raw`** holds NOAA's own per-station files for the 211 Indian stations that ever reported temperature. A missing reading is absent there, and NOAA's flags are kept. It settles what the zeros mean, supplies the source flags, and extends the series after the Parquet ends.
+- **`heat.india_raw`** holds NOAA's own per-station files for the 211 Indian stations that had ever reported temperature when the project was built. A missing reading is absent there, and NOAA's flags are kept. It settles what the zeros mean, supplies the source flags, and extends the series after the Parquet ends. New days are added daily, as below.
 - **`heat.india_days`** is the analysis base for Indian temperature. It takes the Parquet to 7 September 2022, then NOAA's raw files through 31 December 2024, using only readings that passed NOAA's checks and came from source S. Zeros become NULL. In the period both cover, 99.92% of 1.09M Parquet maximums are identical to the raw files.
+
+## New days
+
+`pipeline/load_new_days.py` adds NOAA's new days to `heat.india_raw`. The README says how to run and schedule it. The decisions behind it:
+
+- **Source.** NCEI rebuilds its per-station files every night, at about 01:00 UTC when this was checked. The copies on NOAA's AWS mirror, which the project was first built from, are rebuilt less often: on 12 December 2026 the mirror's files were last rebuilt on 18 November and stopped at 10 November, while NCEI's ran to 7 December. The rows are the same.
+- **What counts as new.** A row is new if its station, element and date are not loaded yet. "Everything after the last loaded date" would be simpler, but it would skip for good a day that a station reports late.
+- **Revisions are counted, not applied.** Replacing a loaded row would need the monthly rollup corrected too, because a materialized view only sees inserts, and every published result reads a window that ends in 2024. A full rebuild takes revisions in.
+- **Removals are not applied either.** NOAA's December 2026 reprocessing took 17 stations' readings from 2025 on, 831 rows, out of its files and its inventory, which now lists 194 Indian temperature stations. Those rows stay in `heat.india_raw` until a full rebuild. None is before 2025, so no result reads them.
+- **Each run is checked.** The table must grow by exactly the number of new rows, and the rollup must count exactly the rows in the raw table, or the run fails and is logged as failed. ETags are saved only after a run succeeds, so a failed run's files are fetched and staged again next time.
+
+The runs on 12 December 2026, from `heat.india_raw_loads`:
+
+| Run | Files | Changed | Inserted | Revised, not applied | Last date | Seconds |
+|---|---|---|---|---|---|---|
+| First run on the built table | AWS mirror | 194 of 194 | 1,464 | 27 | 28 October to 10 November | 504 |
+| The same files again, twice, the second from `infra/new_days.sh` | AWS mirror | 0 of 194 | 0 | 0 | 10 November | 34, 36 |
+| First from NCEI | NCEI | 194 of 194 | 3,906 | 9,391 | 10 November to 7 December | 154 |
+| Again, through the command the Windows task runs | NCEI | 0 of 194 | 0 | 0 | 7 December | 41 |
+
+Of the 9,391 revised rows, 9,349 are 2025 maximums and minimums at 50 stations, all from the source that replaced S, and 8,933 of those moved by a tenth of a degree. NOAA's version file dates its last full reprocessing to 4 December 2026. Of the rest, 36 are in 2026 and 6 are older. After these runs `heat.india_raw` held 6,686,940 rows, and the rollup counted the same.
 
 ## Completeness
 
