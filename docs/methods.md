@@ -25,7 +25,7 @@ The runs on 12 December 2026, from `heat.india_raw_loads`:
 | First run on the built table | AWS mirror | 194 of 194 | 1,464 | 27 | 28 October to 10 November | 504 |
 | The same files again, twice, the second from `infra/new_days.sh` | AWS mirror | 0 of 194 | 0 | 0 | 10 November | 34, 36 |
 | First from NCEI | NCEI | 194 of 194 | 3,906 | 9,391 | 10 November to 7 December | 154 |
-| Again, through the command the Windows task runs | NCEI | 0 of 194 | 0 | 0 | 7 December | 41 |
+| Again, twice, through the command the Windows task runs | NCEI | 0 of 194 | 0 | 0 | 7 December | 41, 50 |
 
 Of the 9,391 revised rows, 9,349 are 2025 maximums and minimums at 50 stations, all from the source that replaced S, and 8,933 of those moved by a tenth of a degree. NOAA's version file dates its last full reprocessing to 4 December 2026. Of the rest, 36 are in 2026 and 6 are older. After these runs `heat.india_raw` held 6,686,940 rows, and the rollup counted the same.
 
